@@ -1,84 +1,52 @@
-let tasks = [];
-let nextId = 1;
+import { Task } from '../models/task.model.js';
 
-// GET all tasks
-export const getTasks = (req, res) => {
-    res.status(200).json(tasks);
+export const getTasks = async (_, res, next) => {
+    try {
+        const tasks = await Task.find();
+        res.status(200).json(tasks);
+    } catch (error) {
+        next(error);
+    }
 };
 
-// GET a single task
-export const getTask = (req, res) => {
-    const task = tasks.find(
-        task => task.id === Number(req.params.id)
-    );
-
-    if (!task) {
-        return res.status(404).json({
-            message: 'Task not found'
-        });
+export const getTask = async (req, res, next) => {
+    try {
+        const task = await Task.findById(req.params.id);
+        if (!task) return res.status(404).json({ message: 'Task not found' });
+        res.status(200).json(task);
+    } catch (error) {
+        next(error);
     }
-
-    res.status(200).json(task);
 };
 
-// CREATE a task
-export const createTask = (req, res) => {
-    const { title, description } = req.body;
-
-    if (!title) {
-        return res.status(400).json({
-            message: 'Title is required'
-        });
+export const createTask = async (req, res, next) => {
+    try {
+        const { title, description } = req.body;
+        if (!title) return res.status(400).json({ message: 'Title is required' });
+        const task = await Task.create({ title, description });
+        res.status(201).json(task);
+    } catch (error) {
+        next(error);
     }
-
-    const task = {
-        id: nextId++,
-        title,
-        description: description || '',
-        status: 'pending'
-    };
-
-    tasks.push(task);
-
-    res.status(201).json(task);
 };
 
-// UPDATE a task
-export const updateTask = (req, res) => {
-    const task = tasks.find(
-        task => task.id === Number(req.params.id)
-    );
-
-    if (!task) {
-        return res.status(404).json({
-            message: 'Task not found'
-        });
+export const updateTask = async (req, res, next) => {
+    try {
+        const { title, description, status } = req.body;
+        const task = await Task.findByIdAndUpdate(req.params.id, { title, description, status }, { returnDocument: 'after', runValidators: true });
+        if (!task) return res.status(404).json({ message: 'Task not found' });
+        res.status(200).json(task);
+    } catch (error) {
+        next(error);
     }
-
-    const { title, description, status } = req.body;
-
-    if (title !== undefined) task.title = title;
-    if (description !== undefined) task.description = description;
-    if (status !== undefined) task.status = status;
-
-    res.status(200).json(task);
 };
 
-// DELETE a task
-export const deleteTask = (req, res) => {
-    const taskIndex = tasks.findIndex(
-        task => task.id === Number(req.params.id)
-    );
-
-    if (taskIndex === -1) {
-        return res.status(404).json({
-            message: 'Task not found'
-        });
+export const deleteTask = async (req, res, next) => {
+    try {
+        const task = await Task.findByIdAndDelete(req.params.id);
+        if (!task) return res.status(404).json({ message: 'Task not found' });
+        res.status(200).json({ message: 'Task deleted successfully' });
+    } catch (error) {
+        next(error);
     }
-
-    tasks.splice(taskIndex, 1);
-
-    res.status(200).json({
-        message: 'Task deleted successfully'
-    });
 };

@@ -1,5 +1,16 @@
-import { app } from './app.js'
+import 'dotenv/config';
 
-const PORT = 5000
+import { app } from './app.js';
+import { connectDB } from './config/db.js';
 
-app.listen(PORT, () => console.log(`the port is listing on ${5000}`))
+const PORT = process.env.PORT || 5000;
+
+const startServer = async () => {
+    await connectDB();
+
+    app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+    });
+};
+
+startServer();

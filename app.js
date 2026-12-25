@@ -7,5 +7,6 @@ export const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use('/api/tasks', taskRoutes);
-app.get('/', (req, res) => res.status(200).json({ message: 'Task Manager API is running' }));
+app.get('/', (_, res) => res.status(200).json({ message: 'Task Manager API is running' }));
+app.use((_, res) => res.status(404).json({ message: 'Route not found' }));
 app.use(errorHandler);
